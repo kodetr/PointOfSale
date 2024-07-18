@@ -1,0 +1,1 @@
+INSERT INTO encrypted_data (data) VALUES ('UMnDQvhRGg1N4lzhaa8mlekAVT5iGYdNrrFx3LwdeZA=');
