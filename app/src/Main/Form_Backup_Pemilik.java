@@ -55,6 +55,7 @@ public class Form_Backup_Pemilik extends javax.swing.JPanel {
 
     String pathURLRestore;
     String pathURLLokasiSave;
+    String pathURLRestoreFolder;
 
     String HOST = "localhost";
     String PORT = "8889";
@@ -238,7 +239,7 @@ public class Form_Backup_Pemilik extends javax.swing.JPanel {
 
             // Files to encrypt and decrypt
             String encryptedFile = pathURLRestore;
-            String decryptedFile = pathURLLokasiSave + "/pathURLLokasiSavedecrypted.sql";
+            String decryptedFile = pathURLRestoreFolder + "/decrypted.sql";
 
             // Manually specified IV for decryption
             byte[] iv = Base64.getDecoder().decode(base64IV);
@@ -246,7 +247,8 @@ public class Form_Backup_Pemilik extends javax.swing.JPanel {
             // Decrypt the file
             decryptFile(encryptedFile, decryptedFile, sharedSecretB, iv);
 
-            JOptionPane.showMessageDialog(null, "Database berhasil di restore");
+            // restore ke mysql
+            restoreDatabase(decryptedFile, DB, USERNAME, PASSWORD);
         } catch (Exception ex) {
             Logger.getLogger(Form_Backup_Pemilik.class.getName()).log(Level.SEVERE, null, ex);
             JOptionPane.showMessageDialog(null, "Key salah");
@@ -631,11 +633,8 @@ public class Form_Backup_Pemilik extends javax.swing.JPanel {
 
         if (pathURLRestore != null) {
             if (isValidInput(tfKeyARestore.getText()) && isValidInput(tfKeyBRestore.getText())) {
-                try {
-                    restoreDatabase(pathURLRestore, DB, USERNAME, PASSWORD);
-                } catch (InterruptedException ex) {
-                    Logger.getLogger(Form_Backup_Pemilik.class.getName()).log(Level.SEVERE, null, ex);
-                }
+                decrypted();
+//              restoreDatabase(pathURLRestore, DB, USERNAME, PASSWORD);
             } else {
                 JOptionPane.showMessageDialog(null, "Inputan Key A dan Key B minimal 16 karakter");
             }
@@ -653,7 +652,7 @@ public class Form_Backup_Pemilik extends javax.swing.JPanel {
         if (result == JFileChooser.APPROVE_OPTION) {
             File selectedFile = fileChooser.getSelectedFile();
 //            nameFile = removeExtension(selectedFile.getName());
-//            pathURLRestore = selectedFile.getParent();
+            pathURLRestoreFolder = selectedFile.getParent();
             pathURLRestore = selectedFile.getAbsolutePath();
             txtLokasiDatabase.setText(pathURLRestore);
         }
